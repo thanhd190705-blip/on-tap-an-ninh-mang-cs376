@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập Giới thiệu An ninh mạng – CS376</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: Arial, "Segoe UI", Tahoma, sans-serif;
+  background: #f1eee7;
+  color: #202d27;
+  --green: #174538;
+  --muted: #526259;
+  --line: #d6ded7;
+  --paper: #fffefa;
+  --pale: #e4eee7;
+  --error: #a3412c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button, select, textarea { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+button { padding: .64rem .95rem; font-weight: 600; }
+button:hover:not(:disabled) { border-color: var(--green); }
+button:disabled { cursor: default; opacity: .48; }
+:focus-visible { outline: 3px solid #ad5b2e; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.shell { max-width: 1190px; padding-inline: 28px; margin: auto; }
+header { background: var(--green); color: #fffdf5; padding: 28px 0 32px; border-bottom: 4px solid #bd8559; }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+h1 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.35rem); line-height: 1.12; }
+header p { margin: 9px 0 0; color: #e3eee7; }
+header button { background: transparent; color: inherit; border-color: #afc5b5; }
+header button:hover:not(:disabled) { border-color: white; }
+main { padding-block: 24px 42px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 18px; }
+.filters label { display: grid; gap: 5px; color: var(--muted); font-size: .84rem; font-weight: 650; }
+select { padding: .56rem 1.85rem .56rem .7rem; font-size: .95rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(235px, 275px); gap: 18px; align-items: start; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+article { padding: clamp(16px, 3vw, 32px); }
+.aside { padding: 18px; }
+.aside h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.part-filter { margin: 0 0 14px; padding: 0; border: 0; min-width: 0; }
+.part-filter legend { margin-bottom: 6px; color: var(--muted); font-size: .84rem; font-weight: 650; }
+.part-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.part-options label { display: block; }
+.part-options span { display: grid; place-items: center; min-height: 37px; text-align: center; padding: .3rem .15rem; border: 1px solid var(--line); border-radius: 7px; font-size: .82rem; font-weight: 650; cursor: pointer; }
+.part-options label:hover span { border-color: var(--green); }
+.part-options input:checked + span { background: var(--green); color: white; border-color: var(--green); }
+.part-options input:focus-visible + span { outline: 3px solid #ad5b2e; outline-offset: 2px; }
+#listCount { margin: 0 0 10px; font-size: .84rem; color: var(--muted); }
+.progress-label { display: block; font-size: .91rem; font-weight: 600; }
+progress { width: 100%; margin: 6px 0 14px; height: 10px; accent-color: var(--green); }
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; max-height: 338px; overflow: auto; padding: 4px; margin: -4px; }
+.grid button { min-height: 37px; padding: 0; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.grid button.done { background: var(--pale); color: #154231; border-color: #a2c2ae; }
+.grid button.wrong { background: #f8e7df; color: #8b3326; border-color: #dba799; }
+.grid button[aria-current="true"] { outline: 2px solid var(--green); outline-offset: -2px; color: white; background: var(--green); }
+.grid button.wrong[aria-current="true"] { color: #8b3326; background: #f8e7df; outline-color: #a3412c; }
+.legend { margin: 13px 0 0; font-size: .8rem; color: var(--muted); }
+.meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 5px; font-size: .84rem; color: var(--muted); }
+#place { background: var(--pale); border-radius: 5px; color: var(--green); padding: .22rem .5rem; font-weight: 700; }
+#prompt { font-size: clamp(1.34rem, 3.4vw, 1.8rem); line-height: 1.44; margin: 17px 0 21px; overflow-wrap: anywhere; }
+#choices { display: grid; gap: 9px; }
+.option { cursor: pointer; display: grid; grid-template-columns: auto auto minmax(0,1fr); align-items: start; gap: 9px; border-radius: 8px; border: 1px solid var(--line); padding: 11px; line-height: 1.48; }
+.option:hover { border-color: #799987; }
+.option:has(input:checked):where(:not(.incorrect)) { border-color: #609074; background: var(--pale); }
+.option.correct { border-color: #42825b; background: #e1f1e3; }
+.option.correct:has(input:checked) { border-color: #42825b; background: #e1f1e3; }
+.option.incorrect { border-color: #b65a4b; background: #f8e7df; }
+.choice-result { display: block; margin-top: 3px; font-size: .8rem; font-weight: 700; }
+.option.correct .choice-result { color: #225b36; }
+.option.incorrect .choice-result { color: #8b3326; }
+input[type="radio"] { margin: .35em 0 0; accent-color: var(--green); }
+textarea { width: 100%; min-height: 130px; padding: 12px; line-height: 1.55; resize: vertical; }
+textarea.essay { min-height: 235px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.controls { display: flex; justify-content: space-between; gap: 8px; margin-top: 25px; padding-top: 16px; border-top: 1px solid var(--line); }
+.primary { background: var(--green); color: white; border-color: var(--green); }
+.primary:hover:not(:disabled) { background: #245c4a; }
+.feedback { background: #f3f6f0; border: 1px solid var(--line); border-radius: 8px; margin-top: 13px; padding: 12px 14px; line-height: 1.55; }
+.feedback p { margin: .5rem 0; }
+.feedback p:first-child { margin-top: 0; }
+.feedback p:last-child { margin-bottom: 0; }
+.feedback .basis, #storageStatus { font-size: .85rem; color: var(--muted); }
+.feedback section > p { white-space: pre-line; }
+.feedback h3 { margin: 0 0 3px; font-size: .97rem; color: var(--green); }
+.feedback section + section { margin-top: 13px; }
+.feedback .memory { margin-top: 13px; border-left: 3px solid #b57a49; background: #fbf2e6; padding: 8px 11px; }
+.feedback .caution { margin-top: 13px; }
+.feedback details { margin-top: 13px; }
+.feedback summary { cursor: pointer; color: var(--green); font-weight: 650; }
+.feedback details ol { margin: 7px 0 0; padding-left: 23px; }
+.feedback .essay-outline p { margin-block: .45rem; white-space: pre-wrap; font-family: inherit; }
+.feedback .basis { border-top: 1px solid var(--line); margin-top: 13px; padding-top: 8px; }
+#storageStatus { margin: 11px 0 0; }
+.results { padding: 14px 17px; margin-bottom: 16px; line-height: 1.5; }
+.results h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.results p { margin: 2px 0; }
+.footer { color: var(--muted); font-size: .86rem; margin-top: 16px; }
+.footer summary { cursor: pointer; width: fit-content; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  .shell { padding-inline: 14px; }
+  header { padding: 19px 0; }
+  .layout { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); max-height: 180px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="shell masthead">
+    <div>
+      <h1>Ôn tập An ninh mạng – CS376</h1>
+      <p>DTU • 74 trắc nghiệm • 40 trả lời ngắn • 4 tự luận (118 câu)</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="resultButton" aria-expanded="false" aria-controls="results">Xem kết quả</button>
+      <button type="button" id="resetButton">Đặt lại bài làm</button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <div class="filters">
+    <label>Phân loại
+      <select id="source"><option value="all">Tất cả (118 câu)</option><option value="star">Câu cần lưu ý (*)</option><option value="std">Câu thường &amp; tự luận</option></select>
+    </label>
+    <label>Hiển thị
+      <select id="status"><option value="all">Tất cả câu</option><option value="unanswered">Chưa trả lời</option><option value="wrong">Trắc nghiệm làm sai</option></select>
+    </label>
+  </div>
+  <section id="results" class="card results" hidden aria-live="polite">
+    <h2>Kết quả ôn tập</h2>
+    <p id="resultScore"></p>
+    <p id="resultDetail"></p>
+  </section>
+  <div class="layout">
+    <article class="card" aria-labelledby="prompt">
+      <p id="empty" hidden>Không có câu nào phù hợp với bộ lọc này.</p>
+      <div id="question">
+        <div class="meta"><span id="place"></span><span id="origin"></span></div>
+        <h2 id="prompt" tabindex="-1"></h2>
+        <div id="choices" role="group" aria-labelledby="prompt"></div>
+        <textarea id="response" aria-labelledby="prompt" placeholder="Nhập câu trả lời của bạn…" hidden></textarea>
+        <div class="actions">
+          <button type="button" id="reveal" aria-expanded="false" aria-controls="feedback"></button>
+        </div>
+        <div id="feedback" class="feedback" hidden></div>
+        <p id="storageStatus" role="status"></p>
+        <div class="controls">
+          <button type="button" id="previous">Câu trước</button>
+          <button type="button" id="next" class="primary">Câu tiếp theo</button>
+        </div>
+      </div>
+    </article>
+    <aside class="card aside">
+      <h2>Danh sách câu hỏi</h2>
+      <fieldset class="part-filter" id="partFilter">
+        <legend>Dạng câu</legend>
+        <div class="part-options">
+          <label><input class="sr-only" type="radio" name="part" value="all" checked><span>Tất cả</span></label>
+          <label><input class="sr-only" type="radio" name="part" value="1"><span>Trắc nghiệm</span></label>
+          <label><input class="sr-only" type="radio" name="part" value="2"><span>Trả lời ngắn</span></label>
+          <label><input class="sr-only" type="radio" name="part" value="3"><span>Tự luận</span></label>
+        </div>
+      </fieldset>
+      <label for="progress" class="progress-label" id="progressLabel"></label>
+      <progress id="progress" max="118" value="0"></progress>
+      <p id="listCount" aria-live="polite"></p>
+      <nav class="grid" id="grid" aria-label="Chuyển đến câu hỏi" aria-describedby="listCount"></nav>
+      <p class="legend">Ô đỏ là câu trắc nghiệm chọn sai. Ô xanh là câu đã trả lời.</p>
+    </aside>
+  </div>
+  <details class="footer">
+    <summary>Về tài liệu ôn tập CS376</summary>
+    <p>Tổng hợp 118 câu ôn tập môn Giới thiệu An ninh mạng (CS376 – DTU): 74 câu trắc nghiệm, 40 câu trả lời ngắn và 4 câu tự luận.</p>
+    <p>Các câu có dấu * kèm lưu ý đối chiếu (OWASP Top 10 cho câu 33; Luật An toàn thông tin mạng 86/2015/QH13 cho câu 65 và 74).</p>
+  </details>
+</main>
+
+<script>
+"use strict";
+const questions = [{"id": "mcq-1", "source": "std", "part": 1, "number": 1, "chapter": "", "prompt": "Trong bảo mật thông tin trên đường truyền thì C.I.A viết tắt là gì?", "options": ["Confidentiality, Integrity, Authorization", "Confidentiality, Integrity, Availability", "Confidentiality, Integrity, Auditing", "Confidentiality, Integrity, Authentication"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-2", "source": "star", "part": 1, "number": 2, "chapter": "Câu cần lưu ý (*)", "prompt": "Mục đích chính của việc sử dụng mã hóa trên đường truyền là gì?", "options": ["Bí mật thông tin trên đường truyền.", "Xác thực thông tin trên đường truyền.", "Ẩn giấu thông điệp trên đường truyền.", "Tất cả đều đúng."], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "Mã hóa chủ yếu đảm bảo tính bí mật; không mặc nhiên xác thực.", "explanation": "", "tip": ""}, {"id": "mcq-3", "source": "std", "part": 1, "number": 3, "chapter": "", "prompt": "Cuộc tấn công nào sau đây do lỗ hổng của quá trình bắt tay 3 bước?", "options": ["Buffer Overlow", "Phising", "SYN attack", "Tấn công Brute-force"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-4", "source": "star", "part": 1, "number": 4, "chapter": "Câu cần lưu ý (*)", "prompt": "Phần Header của một gói tin khi truyền bằng giao thức TCP là bao nhiêu?", "options": ["16 bytes", "20 bytes", "10 bytes", "26 bytes"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "TCP header tối thiểu 20 byte (có thể dài hơn nếu có options).", "explanation": "", "tip": ""}, {"id": "mcq-5", "source": "std", "part": 1, "number": 5, "chapter": "", "prompt": "SQL Injection là gì?", "options": ["Một loại tấn công dựa trên việc chèn mã PHP vào các truy vấn đến máy chủ dịch vụ.", "Một loại tấn công dựa trên việc chèn mã JavaScript vào các truy vấn đến máy chủ dịch vụ.", "Là một lỗ hổng của máy chủ Database.", "Một loại tấn công dựa trên việc chèn mã SQL vào các truy vấn đến máy chủ dịch vụ"], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-6", "source": "std", "part": 1, "number": 6, "chapter": "", "prompt": "Tấn công XSS là gì?", "options": ["Xamp Server Shutdown. Tấn công vào hệ thống máy chủ web Xampp làm tắt hệ thống", "Tấn công chèn mã Java vào mã nguồn server-side của ứng dụng.", "Tấn công chèn các đoạn script vào mã nguồn của ứng dụng", "Tấn công vào mã nguồn CSS của website."], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-7", "source": "std", "part": 1, "number": 7, "chapter": "", "prompt": "Mục đích của việc sử dụng chữ ký số trong ATTT để làm gì?", "options": ["Xác thực, toàn vẹn, chống chối bỏ.", "Xác thực, toàn vẹn, bí mật.", "Toàn vẹn, bí mật, chống chối bỏ.", "Xác thực, bí mật, chống chối bỏ."], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-8", "source": "std", "part": 1, "number": 8, "chapter": "", "prompt": "Proxy firewall hoạt động ở tầng nào trong mô hình OSI", "options": ["Tầng physical", "Tầng network", "Tầng transport", "Tầng application"], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-9", "source": "star", "part": 1, "number": 9, "chapter": "Câu cần lưu ý (*)", "prompt": "Mã hóa và giải mã không cung cấp tính chất nào sau đây?", "options": ["Bảo mật", "Xác thực", "Sẵn sàng", "Tất cả trên đều sai"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "C là đáp án dự kiến; mã hóa đơn thuần cũng không tự bảo đảm xác thực.", "explanation": "", "tip": ""}, {"id": "mcq-10", "source": "std", "part": 1, "number": 10, "chapter": "", "prompt": "Port number của dịch vụ DNS là gì?", "options": ["52", "53", "54", "55"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-11", "source": "std", "part": 1, "number": 11, "chapter": "", "prompt": "Điều nào sau đây nói đúng về DHCP snooping?", "options": ["DHCP snooping là các kỹ thuật được triển khai để đảm bảo an toàn cho cơ sở hạ tầng.", "DHCP snooping là mã hóa các yêu cầu của máy chủ.", "DHCP snooping là một loại tấn công làm hệ thống bị quá tải.", "DHCP snooping là một loại tấn công giả mạo hệ thống DHCP hiện tại."], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-12", "source": "std", "part": 1, "number": 12, "chapter": "", "prompt": "Trong các thuật toán mã hóa sau đâu là thuật toán nào là mã hóa đối xứng?", "options": ["RSA", "AES", "DSA", "Elgamal"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-13", "source": "std", "part": 1, "number": 13, "chapter": "", "prompt": "Đâu là giao thức tìm địa chỉ MAC của một host có địa chỉ IP được xác định.", "options": ["SMTP", "ARP", "NFS", "UDP"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-14", "source": "std", "part": 1, "number": 14, "chapter": "", "prompt": "Người dùng trên trang web xyz.com đặt lại mật khẩu thì được yêu cầu xác thực bằng cách nhập 4 số tự nhiên do trang web gửi về số điện thoại đã đăng ký. Do chưa cấu hình nên người dùng không bị giới hạn số lần nhập và thời gian nhập. Kỹ thuật nào sau đây giúp hacker có thể chiếm quyền điều khiển khi biết tài khoản đăng nhập của victim?", "options": ["Sử dụng rainbow table", "Phising", "Tấn công Brute-force.", "Number Injection"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-15", "source": "std", "part": 1, "number": 15, "chapter": "", "prompt": "Phần Header của một gói tin khi truyền bằng giao thức UDP là bao nhiêu?", "options": ["8 bytes", "10 bytes", "12 bytes", "14 bytes"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-16", "source": "std", "part": 1, "number": 16, "chapter": "", "prompt": "DHCP sử dụng port number nào?", "options": ["67", "68", "A,B đều đúng", "A,B đều sai"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-17", "source": "star", "part": 1, "number": 17, "chapter": "Câu cần lưu ý (*)", "prompt": "Firewall lọc gói hoạt động ở tầng nào trong mô hình OSI", "options": ["Tầng network", "Tầng physical", "Tầng application hoặc tầng session", "Tầng data link"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "Lọc gói thường dựa trên thông tin tầng 3 và 4; A phù hợp nhất.", "explanation": "", "tip": ""}, {"id": "mcq-18", "source": "std", "part": 1, "number": 18, "chapter": "", "prompt": "Trong các thuật toán mã hóa sau đâu là thuật toán nào là mã hóa bất đối xứng?", "options": ["DES", "ECC", "3DES", "Playfair"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-19", "source": "star", "part": 1, "number": 19, "chapter": "Câu cần lưu ý (*)", "prompt": "Điều nào sau đây là đúng khi nói về Firewall?", "options": ["Firewall là một hệ thống giám sát và điều khiển mọi traffic vào ra mạng.", "Firewall thường đặt ở gateway do đó mọi traffic đều đi qua nó.", "Firewall dựa vào chính sách truy cập mạng để ra quyết định với một gói tin", "Tất cả đều đúng"], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "D theo mô hình firewall biên truyền thống, không phải mọi firewall đều đặt ở gateway.", "explanation": "", "tip": ""}, {"id": "mcq-20", "source": "std", "part": 1, "number": 20, "chapter": "", "prompt": "Chức năng chính của chính sách bảo mật là gì?", "options": ["Quyết định hình phạt cho các hành vi phạm tội", "Xác định bảo mật cho một tổ chức", "Xác định quyền hạn cho các thành viên trong tổ chức", "Tất cả các ý trên"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-21", "source": "std", "part": 1, "number": 21, "chapter": "", "prompt": "Đánh giá chính sách bảo mật nên được thực hiện ở đâu?", "options": ["Bên trong tổ chức", "Bên ngoài tổ chức", "Cả bên trong và bên ngoài tổ chức", "Không có đáp án nào"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-22", "source": "star", "part": 1, "number": 22, "chapter": "Câu cần lưu ý (*)", "prompt": "Để nâng cao bảo mật cho tài khoản thì người dùng vừa tạo mật khẩu và xác thực bằng điện thoại thì đây là:", "options": ["Xác thực một yếu tố", "Xác thực hai yếu tố", "Xác thực ba yếu tố", "Xác thực đa yếu tố"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "B cụ thể nhất; 2FA cũng là một dạng MFA.", "explanation": "", "tip": ""}, {"id": "mcq-23", "source": "std", "part": 1, "number": 23, "chapter": "", "prompt": "Điều nào sau đây là đúng khi nói về tính toàn vẹn", "options": ["Chống lại được các cuộc tấn công thay đổi nội dung.", "Không chống lại được các cuộc tấn công thay đổi nội dung.", "Tính toàn vẹn không quan trọng trong bảo mật thông tin.", "Thông tin truyền được bảo mật trên đường truyền."], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-24", "source": "std", "part": 1, "number": 24, "chapter": "", "prompt": "Mục đích của việc sử dụng Firewall trong bảo mật", "options": ["Ngăn chặn người dùng từ Internet vào mạng nội bộ", "Thiết lập an toàn giữa mạng nội bộ đáng tin cậy và mạng bên ngoài không tin cậy", "Điều khiển mọi traffic mạng", "Sử dụng chính sách để quyết định một gói dữ liệu có được phép đi qua hay không"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-25", "source": "star", "part": 1, "number": 25, "chapter": "Câu cần lưu ý (*)", "prompt": "Thuật toán nào sau đây giúp việc trao đổi khóa private key an toàn", "options": ["ECC", "Elgamal", "RSA", "Diffie-Hellman"], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "DH thiết lập khóa bí mật chung, không trao đổi private key.", "explanation": "", "tip": ""}, {"id": "mcq-26", "source": "std", "part": 1, "number": 26, "chapter": "", "prompt": "Điều nào sau đây không đúng về hàm băm (hash):", "options": ["Hàm băm không thể chuyển ngược lại bản rõ", "Hàm băm là hàm một chiều", "Hàm băm được dùng trong mã hóa dữ liệu", "Hàm băm được dùng trong toàn vẹn dữ liệu"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-27", "source": "std", "part": 1, "number": 27, "chapter": "", "prompt": "Để tăng cường bảo mật cho dịch vụ DNS", "options": ["DNSSEC", "DNSECURITY", "DNSS", "SDNS"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-28", "source": "star", "part": 1, "number": 28, "chapter": "Câu cần lưu ý (*)", "prompt": "Ý nghĩa của kí tự “S” trong HTTPS là gì:", "options": ["Security", "SSL", "SSH", "RSA"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "A gần đúng; tên chính xác là Hypertext Transfer Protocol Secure.", "explanation": "", "tip": ""}, {"id": "mcq-29", "source": "star", "part": 1, "number": 29, "chapter": "Câu cần lưu ý (*)", "prompt": "PKSC là viết tắt của:", "options": ["Public Key Cryptography Standards", "Private Key Cryptography Standards", "Private Key Cryptography Security", "Public Key Cryptography Security"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "Đề ghi PKSC, đúng là PKCS (Public-Key Cryptography Standards).", "explanation": "", "tip": ""}, {"id": "mcq-30", "source": "star", "part": 1, "number": 30, "chapter": "Câu cần lưu ý (*)", "prompt": "Trong mã hóa bất đối xứng, private key được giữ bởi ai?", "options": ["Người gửi", "Người nhận", "Người gửi và người nhận", "Không có ai giữ"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "B trong tình huống mã hóa gửi cho người nhận; mỗi chủ thể giữ khóa riêng của mình.", "explanation": "", "tip": ""}, {"id": "mcq-31", "source": "star", "part": 1, "number": 31, "chapter": "Câu cần lưu ý (*)", "prompt": "Trong mã hóa đối xứng, private key được giữ bởi ai?", "options": ["Người gửi", "Người nhận", "Người gửi và người nhận", "Không có ai giữ"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "Khóa đối xứng là khóa bí mật chung, không gọi là private key.", "explanation": "", "tip": ""}, {"id": "mcq-32", "source": "star", "part": 1, "number": 32, "chapter": "Câu cần lưu ý (*)", "prompt": "Đâu là thành phần chính của Firewall lọc gói?", "options": ["Cổng dịch vụ", "Bộ giám sát", "Chính sách", "Tất cả đều đúng"], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "D theo cách phân loại của đề; thành phần cốt lõi là chính sách, bảng luật và bộ lọc.", "explanation": "", "tip": ""}, {"id": "mcq-33", "source": "star", "part": 1, "number": 33, "chapter": "Câu cần lưu ý (*)", "prompt": "Theo OWASP đâu là lỗ hổng web nguy hiểm nhất?", "options": ["SQL Injection", "Cross-site-scripting", "Cross-site Request Forgery", "Sensitive Data Exposure"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) | Nguồn đối chiếu: OWASP Top 10 (2017, 2021, 2025)", "issue": "A theo OWASP 2017 (Injection). OWASP 2021/2025 xếp Broken Access Control đầu tiên; không có trong lựa chọn.", "explanation": "", "tip": ""}, {"id": "mcq-34", "source": "star", "part": 1, "number": 34, "chapter": "Câu cần lưu ý (*)", "prompt": "Giao thức nào sau đây sử dụng mã hóa bất đối xứng:", "options": ["SSL", "VoIP", "A và B đều đúng", "A và B đều sai"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "SSL/TLS có thể dùng mật mã bất đối xứng để xác thực/thiết lập khóa, rồi mã hóa dữ liệu bằng khóa đối xứng.", "explanation": "", "tip": ""}, {"id": "mcq-35", "source": "std", "part": 1, "number": 35, "chapter": "", "prompt": "Trong các kỹ thuật tấn công liên quan đến mã độc thì loại tấn công nào có thể điều khiển được máy của nạn nhân?", "options": ["Trojan horse", "Viruses", "Worms", "Spam mails"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-36", "source": "std", "part": 1, "number": 36, "chapter": "", "prompt": "Phát biểu nào sau đây là đúng khi nói về IDS?", "options": ["IDS là hệ thống phát hiện các xâm nhập trên máy chủ.", "IDS là hệ thống phát hiện các xâm nhập trong vùng mạng.", "IDS là hệ thống ngăn chặn các truy cập bất hợp pháp vào hệ thống", "IDS là hệ thống phát hiện các truy cập bất thường vào hệ thống."], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-37", "source": "std", "part": 1, "number": 37, "chapter": "", "prompt": "Intrusion detection system (IDS) thực hiện chức năng chính là gì?", "options": ["Phát hiện lỗ hổng trong hệ thống.", "Đánh giá mức độ an toàn cho hệ thống", "Phát hiện các xâm nhập bất thường trong hệ thống.", "Tất cả đáp án trên."], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-38", "source": "std", "part": 1, "number": 38, "chapter": "", "prompt": "Cuộc tấn công gửi nhiều tin nhắn đến server làm cho hệ thống server không thể nhận các tin nhắn hợp pháp thì đó là kiểu tấn công gì?", "options": ["Tấn công tràn bộ đệm", "Tấn công từ chối dịch vụ", "Tấn công nghe lén", "Tấn công brute force"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-39", "source": "std", "part": 1, "number": 39, "chapter": "", "prompt": "Cuộc tấn công SYN flood dựa trên cơ chế nào sau đây?", "options": ["Dựa trên lỗ hổng của quá trình bắt tay 3 bước TCP", "Gửi gói tin ping đến máy nạn nhân", "Gửi các gói tin request yêu cầu đến nạn nhân.", "Tất cả đáp án trên"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-40", "source": "std", "part": 1, "number": 40, "chapter": "", "prompt": "Trong mã hóa đối xứng việc dịch chuyển 10 kí tự thì đáp án của đoạn mã hóa sau là gì “mrem mkm ow drs dyd”?", "options": ["chuc lop ta thi tot", "chuc cac em tam tot", "chuc cac em thi tot", "chuc lop ta lam tot"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-41", "source": "std", "part": 1, "number": 41, "chapter": "", "prompt": "Phát biểu nào sau đây là đúng khi nói về IPS?", "options": ["IPS là hệ thống phát hiện các xâm nhập trên máy chủ.", "IPS là hệ thống phát hiện các xâm nhập trong vùng mạng.", "IPS là hệ thống ngăn chặn các truy cập bất hợp pháp vào hệ thống", "IPS là hệ thống phát hiện các truy cập bất thường vào hệ thống."], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-42", "source": "std", "part": 1, "number": 42, "chapter": "", "prompt": "Điều nào sau đây không đúng khi nói về IPS?", "options": ["Hệ thống IPS có thể phát hiện những truy cập gây nguy hiểm đến hệ thống.", "Hệ thống IPS loại bỏ các truy cập không được phép", "Hệ thống IPS tương tự như Firewall.", "Hệ thống IPS tương tự như router."], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-43", "source": "std", "part": 1, "number": 43, "chapter": "", "prompt": "Lợi ích của việc sử dụng DNSSEC thay vì sử dụng DNS là gì?", "options": ["Phòng tránh và giảm thiểu các nguy cơ bảo mật.", "Giúp dịch vụ Internet được an toàn hơn.", "Tăng cường sự tín nhiệm của người dùng khi sử dụng dịch vụ tên miền.", "Tất cả đáp án trên."], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-44", "source": "std", "part": 1, "number": 44, "chapter": "", "prompt": "_______ định vị tài nguyên trên môi trường mạng Internet?", "options": ["URL", "Domain", "URI", "UNC"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-45", "source": "std", "part": 1, "number": 45, "chapter": "", "prompt": "Sinh viên hãy cho biết đâu là cờ được client gửi đến server để yêu cầu kết nối TCP/IP", "options": ["ACK", "SYN", "FIN", "REST"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-46", "source": "std", "part": 1, "number": 46, "chapter": "", "prompt": "Sinh viên hãy cho biết đâu là cờ được được dùng kết thúc kết nối TCP/IP.", "options": ["ACK", "SYN", "FIN", "REST"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-47", "source": "std", "part": 1, "number": 47, "chapter": "", "prompt": "_______ định vị tài nguyên trong môi trường mạng LAN?", "options": ["URL", "Domain", "URI", "UNC"], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-48", "source": "std", "part": 1, "number": 48, "chapter": "", "prompt": "Hãy cho biết điều nào sau đây là đúng khi nói về Stuxnet?", "options": ["Virus", "Worm", "Trojan", "Spyware"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-49", "source": "star", "part": 1, "number": 49, "chapter": "Câu cần lưu ý (*)", "prompt": "Sinh viên hãy cho biết loại tấn công mà trong đó tội phạm mạng thiết kế các trang web hoặc giả mạo để lừa người dùng.", "options": ["Spamming", "Mimicking", "Pharming", "MiTM"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "C phù hợp nhất trong các lựa chọn nếu có chuyển hướng đến web giả; nếu dụ người dùng bằng liên kết giả thì là phishing (không có trong đề).", "explanation": "", "tip": ""}, {"id": "mcq-50", "source": "std", "part": 1, "number": 50, "chapter": "", "prompt": "Tiêu chuẩn nào sau đây là tiêu chuẩn mã hóa bảo mật kém nhất?", "options": ["WPA3", "WPA2", "WPA", "WEP"], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-51", "source": "star", "part": 1, "number": 51, "chapter": "Câu cần lưu ý (*)", "prompt": "___________ rất cần thiết vì chúng thường bao gồm các bản vá quan trọng đối với các lỗ hổng bảo mật.", "options": ["Cập nhật phần mềm", "Phần mềm hệ thống", "Phần mềm tiện ích", "Cập nhật hệ điều hành"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "A bao quát cả cập nhật hệ điều hành (D).", "explanation": "", "tip": ""}, {"id": "mcq-52", "source": "std", "part": 1, "number": 52, "chapter": "", "prompt": "Thuật toán mã hóa hàm băm SHA-1 có độ dài bao nhiêu bit", "options": ["48", "64", "128", "160"], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-53", "source": "std", "part": 1, "number": 53, "chapter": "", "prompt": "Sinh viên hãy cho biết ưu điểm của việc sử dụng hàm băm trong chữ ký số là gì?", "options": ["Mã hóa dữ liệu", "Đảm bảo dữ liệu không bị đổi", "Phát hiện sửa đổi trong dữ liệu", "Tất cả đều sai"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-54", "source": "std", "part": 1, "number": 54, "chapter": "", "prompt": "Trong mã hóa RSA, nếu người dùng A muốn gửi thông điệp bị mã hóa cho người dùng B thì bản rõ được mã hóa bằng?", "options": ["Khóa công khai của người A", "Khóa công khai của người B", "Khóa bí mật của người A", "Khóa bí mật của người B"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-55", "source": "std", "part": 1, "number": 55, "chapter": "", "prompt": "Thuật toán mã hóa hàm băm SHA-256 có độ dài bao nhiêu bit", "options": ["128", "160", "224", "256"], "key": "D", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-56", "source": "star", "part": 1, "number": 56, "chapter": "Câu cần lưu ý (*)", "prompt": "NIC hoạt động ở tầng nào trong mô hình OSI?", "options": ["Physical", "Data Link", "Cả A và B", "Tất cả đều sai"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "NIC xử lý tín hiệu tầng 1 và frame/MAC tầng 2.", "explanation": "", "tip": ""}, {"id": "mcq-57", "source": "std", "part": 1, "number": 57, "chapter": "", "prompt": "Đơn vị dữ liệu tại tầng Transport trong mô hình OSI là gì?", "options": ["Frames", "Segments", "Packets", "Data"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-58", "source": "std", "part": 1, "number": 58, "chapter": "", "prompt": "Đơn vị dữ liệu tại tầng Network trong mô hình OSI là gì?", "options": ["Frames", "Segments", "Packets", "Data"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-59", "source": "std", "part": 1, "number": 59, "chapter": "", "prompt": "Khi thực hiện quy trình quản lý rủi ro an toàn thông tin, bước đầu tiên cần thực hiện là gì?", "options": ["Xác định các điểm yếu của hệ thống", "Xác định và phân loại tài sản thông tin quan trọng", "Lập danh sách các mối đe dọa hiện hữu", "Phân tích mức độ tác động của các rủi ro"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-60", "source": "std", "part": 1, "number": 60, "chapter": "", "prompt": "Điểm yếu lớn nhất của hệ thống mật khẩu dựa trên văn bản là gì?", "options": ["Mật khẩu có thể bị đánh cắp qua mạng", "Người dùng thường chọn mật khẩu yếu", "Mật khẩu có thể bị tấn công brute-force", "Quản lý mật khẩu phức tạp hơn các phương pháp xác thực sinh trắc học"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-61", "source": "star", "part": 1, "number": 61, "chapter": "Câu cần lưu ý (*)", "prompt": "Thuật toán SHA (Secure Hash Algorithm) thuộc loại mã hóa nào?", "options": ["Mã hóa đối xứng", "Mã hóa bất đối xứng", "Mã hóa băm", "Mã hóa dòng"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "C theo lựa chọn; SHA là hàm băm, không phải mã hóa có thể giải mã.", "explanation": "", "tip": ""}, {"id": "mcq-62", "source": "star", "part": 1, "number": 62, "chapter": "Câu cần lưu ý (*)", "prompt": "Trong giao thức HTTPS, chứng chỉ SSL/TLS được sử dụng để làm gì?", "options": ["Xác thực máy chủ và mã hóa dữ liệu truyền tải", "Tăng tốc độ truyền dữ liệu", "Phân tích các gói tin dữ liệu qua mạng", "Đảm bảo rằng dữ liệu không thể được nén lại"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "A gần đúng: chứng chỉ xác thực máy chủ; TLS thực hiện mã hóa dữ liệu.", "explanation": "", "tip": ""}, {"id": "mcq-63", "source": "std", "part": 1, "number": 63, "chapter": "", "prompt": "Tấn công DoS (Denial of Service) nhằm mục đích gì?", "options": ["Đánh cắp thông tin của người dùng", "Làm ngưng hoạt động của một dịch vụ", "Mã hóa dữ liệu để đòi tiền chuộc", "Cung cấp quyền truy cập bất hợp pháp vào hệ thống"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-64", "source": "star", "part": 1, "number": 64, "chapter": "Câu cần lưu ý (*)", "prompt": "An toàn thông tin là gì?", "options": ["Bảo vệ dữ liệu khỏi các mối đe dọa", "Đảm bảo tính bảo mật, tính toàn vẹn và tính sẵn sàng của thông tin", "Chỉ bảo vệ thông tin khi được lưu trữ", "Bảo vệ thông tin trong suốt quá trình lưu trữ, truyền tải và xử lý"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "B nêu đầy đủ 3 thuộc tính CIA; D mô tả phạm vi bảo vệ.", "explanation": "", "tip": ""}, {"id": "mcq-65", "source": "star", "part": 1, "number": 65, "chapter": "Câu cần lưu ý (*)", "prompt": "Luật An toàn thông tin mạng của Việt Nam được ban hành vào năm nào?", "options": ["2014", "2015", "2016", "2017"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) | Nguồn đối chiếu: Luật An toàn thông tin mạng 86/2015/QH13", "issue": "Luật 86/2015/QH13 được thông qua ngày 19/11/2015.", "explanation": "", "tip": ""}, {"id": "mcq-66", "source": "std", "part": 1, "number": 66, "chapter": "", "prompt": "Tấn công kiểu \"DNS Spoofing\" có mục đích chính là gì?", "options": ["Giảm hiệu suất của hệ thống mạng", "Chuyển hướng người dùng đến một trang web độc hại", "Đánh cắp mật khẩu hệ điều hành", "Mã hóa thông tin trên mạng"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-67", "source": "std", "part": 1, "number": 67, "chapter": "", "prompt": "Tấn công kiểu \"Pharming\" có mục đích chính là gì?", "options": ["Chuyển hướng người dùng đến một trang web giả mạo để thu thập thông tin cá nhân", "Phá hủy dữ liệu trên máy chủ", "Làm gián đoạn kết nối mạng giữa các thiết bị", "Tăng tốc độ xử lý của hệ thống"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-68", "source": "std", "part": 1, "number": 68, "chapter": "", "prompt": "Trong hệ thống RSA, khóa công khai bao gồm những thành phần nào?", "options": ["Chỉ số công khai và số nguyên tố", "Số mũ công khai và mô-đun", "Mô-đun và khóa riêng", "Số mũ công khai và khóa riêng"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-69", "source": "star", "part": 1, "number": 69, "chapter": "Câu cần lưu ý (*)", "prompt": "Firewall nào dưới đây hoạt động như một máy chủ trung gian để kiểm tra lưu lượng mạng?", "options": ["Proxy firewall", "Stateful firewall", "Circuit-level gateway", "Application firewall"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "A là đáp án trực tiếp nhất; proxy có thể là application-level gateway.", "explanation": "", "tip": ""}, {"id": "mcq-70", "source": "std", "part": 1, "number": 70, "chapter": "", "prompt": "IDS phát hiện tấn công DDoS (Distributed Denial of Service) như thế nào?", "options": ["Bằng cách phát hiện các mẫu gói tin không hợp lệ", "Bằng cách phân tích sự gia tăng đột ngột trong lưu lượng mạng đến một máy chủ hoặc dịch vụ", "Bằng cách theo dõi các kết nối không hợp lệ đến mạng", "Bằng cách kiểm tra các gói tin có chứa mã độc"], "key": "B", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-71", "source": "std", "part": 1, "number": 71, "chapter": "", "prompt": "Firewall có chức năng chính nào sau đây?", "options": ["Mã hóa dữ liệu trong quá trình truyền tải", "Giám sát và phân tích các hoạt động của hệ thống", "Ngăn chặn hoặc cho phép lưu lượng mạng dựa trên các quy tắc bảo mật", "Phát hiện các cuộc tấn công từ bên ngoài và báo động"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-72", "source": "std", "part": 1, "number": 72, "chapter": "", "prompt": "Kỹ thuật nào dưới đây là phương pháp phòng ngừa tấn công từ bên trong hệ thống?", "options": ["Least Privilege (Nguyên tắc quyền hạn tối thiểu)", "DDoS Protection", "Encryption", "IDS"], "key": "A", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "", "explanation": "", "tip": ""}, {"id": "mcq-73", "source": "star", "part": 1, "number": 73, "chapter": "Câu cần lưu ý (*)", "prompt": "Theo RSA: Nếu p = 17; q = 23 thì ϕ(n) sẽ là bao nhiêu?", "options": ["320", "340", "352", "370"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU)", "issue": "φ(n)=(17−1)(23−1)=352.", "explanation": "", "tip": ""}, {"id": "mcq-74", "source": "star", "part": 1, "number": 74, "chapter": "Câu cần lưu ý (*)", "prompt": "Luật An toàn thông tin mạng của Việt Nam được thực thi vào năm nào?", "options": ["2014", "2015", "2016", "2017"], "key": "C", "notes": [], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) | Nguồn đối chiếu: Luật An toàn thông tin mạng 86/2015/QH13", "issue": "Luật có hiệu lực từ 01/07/2016.", "explanation": "", "tip": ""}, {"id": "short-1", "source": "std", "part": 2, "number": 1, "chapter": "", "prompt": "Nguyên tắc hoạt động của dịch vụ DHCP?", "options": [], "key": null, "notes": ["Tự động cấp IP, subnet mask, gateway, DNS qua DORA: Discover → Offer → Request → Acknowledge."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-2", "source": "std", "part": 2, "number": 2, "chapter": "", "prompt": "Các thành phần chính của dịch vụ DNS?", "options": [], "key": null, "notes": ["DNS Resolver, Root DNS, TLD DNS và Authoritative DNS; phối hợp phân giải tên miền."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-3", "source": "std", "part": 2, "number": 3, "chapter": "", "prompt": "Nguyên lý hoạt động của Firewall lọc gói?", "options": [], "key": null, "notes": ["Kiểm tra IP nguồn/đích, cổng và giao thức rồi cho phép hoặc từ chối gói tin theo luật."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-4", "source": "std", "part": 2, "number": 4, "chapter": "", "prompt": "Phân biệt mã hóa bất đối xứng và đối xứng.", "options": [], "key": null, "notes": ["Đối xứng dùng một khóa chung, nhanh; bất đối xứng dùng cặp khóa công khai và bí mật, chậm hơn."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-5", "source": "std", "part": 2, "number": 5, "chapter": "", "prompt": "Phân biệt chuyển mạch gói và chuyển mạch kênh.", "options": [], "key": null, "notes": ["Chuyển mạch gói chia dữ liệu thành gói dùng chung đường truyền; chuyển mạch kênh dành riêng kênh trong phiên."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-6", "source": "std", "part": 2, "number": 6, "chapter": "", "prompt": "Các thủ tục chính của xác thực dựa trên chữ ký số?", "options": [], "key": null, "notes": ["Băm thông điệp, ký bằng khóa bí mật, xác minh bằng khóa công khai của người gửi."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-7", "source": "std", "part": 2, "number": 7, "chapter": "", "prompt": "Phân biệt HTTP và HTTPS.", "options": [], "key": null, "notes": ["HTTP không mã hóa (TCP 80); HTTPS dùng TLS để mã hóa, xác thực và bảo vệ toàn vẹn (TCP 443 mặc định)."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-8", "source": "std", "part": 2, "number": 8, "chapter": "", "prompt": "Phân biệt FTP và FTPS.", "options": [], "key": null, "notes": ["FTP không mã hóa; FTPS sử dụng TLS để bảo vệ thông tin đăng nhập và dữ liệu."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-9", "source": "std", "part": 2, "number": 9, "chapter": "", "prompt": "Kể tên 5 lỗ hổng bảo mật ứng dụng web.", "options": [], "key": null, "notes": ["SQL Injection, XSS, CSRF, Broken Access Control, Security Misconfiguration."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-10", "source": "std", "part": 2, "number": 10, "chapter": "", "prompt": "Lỗ hổng của quá trình bắt tay 3 bước TCP?", "options": [], "key": null, "notes": ["SYN Flood lợi dụng các kết nối chưa hoàn tất bắt tay để làm cạn tài nguyên máy chủ."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-11", "source": "std", "part": 2, "number": 11, "chapter": "", "prompt": "Phân biệt chức năng Firewall và Router.", "options": [], "key": null, "notes": ["Router định tuyến, chuyển tiếp gói giữa mạng; Firewall kiểm soát lưu lượng theo chính sách bảo mật."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-12", "source": "std", "part": 2, "number": 12, "chapter": "", "prompt": "Các lỗ hổng của dịch vụ DHCP?", "options": [], "key": null, "notes": ["DHCP Starvation (cạn địa chỉ IP), DHCP Spoofing (giả mạo máy chủ DHCP)."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-13", "source": "std", "part": 2, "number": 13, "chapter": "", "prompt": "Các lỗ hổng của dịch vụ DNS?", "options": [], "key": null, "notes": ["DNS Spoofing, DNS Cache Poisoning và DNS Amplification/Reflection."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-14", "source": "std", "part": 2, "number": 14, "chapter": "", "prompt": "Giải thích C–I–A.", "options": [], "key": null, "notes": ["• Confidentiality: bí mật, ngăn truy cập trái phép.", "• Integrity: toàn vẹn, ngăn sửa đổi trái phép.", "• Availability: sẵn sàng khi cần truy cập."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-15", "source": "std", "part": 2, "number": 15, "chapter": "", "prompt": "Kể tên đầy đủ 3 thuật toán mã hóa đối xứng và 3 thuật toán mã hóa bất đối xứng.", "options": [], "key": null, "notes": ["• Đối xứng: AES (Advanced Encryption Standard), DES (Data Encryption Standard), 3DES (Triple DES).", "• Bất đối xứng: RSA (Rivest–Shamir–Adleman), ElGamal, ECIES (Elliptic Curve Integrated Encryption Scheme)."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-16", "source": "std", "part": 2, "number": 16, "chapter": "", "prompt": "Ví dụ sinh cặp khóa bất đối xứng ElGamal.", "options": [], "key": null, "notes": ["p=23, g=5, x=6 ⇒ y=5⁶ mod 23=8. Khóa công khai (23,5,8); khóa bí mật x=6."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-17", "source": "std", "part": 2, "number": 17, "chapter": "", "prompt": "Ví dụ sinh cặp khóa bất đối xứng RSA.", "options": [], "key": null, "notes": ["p=3, q=11 ⇒ n=33, φ(n)=20; e=3, d=7. Khóa công khai (3,33); khóa bí mật (7,33)."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-18", "source": "std", "part": 2, "number": 18, "chapter": "", "prompt": "Khác nhau cơ bản nhất giữa hệ mật mã đối xứng và bất đối xứng? Ví dụ.", "options": [], "key": null, "notes": ["Đối xứng dùng một khóa mã hóa/giải mã (AES); bất đối xứng dùng hai khóa liên hệ toán học (RSA)."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-19", "source": "std", "part": 2, "number": 19, "chapter": "", "prompt": "Các giai đoạn xác thực dựa vào chữ ký số; thuật toán và ví dụ.", "options": [], "key": null, "notes": ["• Sinh khóa: tạo cặp khóa RSA.", "• Ký: băm SHA-256, ký bằng khóa bí mật.", "• Xác minh: dùng khóa công khai RSA."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-20", "source": "std", "part": 2, "number": 20, "chapter": "", "prompt": "Kể tên 4 cách phòng tránh tác hại của Malware.", "options": [], "key": null, "notes": ["• Cập nhật phần mềm diệt virus.", "• Vá hệ điều hành, ứng dụng.", "• Không mở tệp/liên kết lạ.", "• Sao lưu dữ liệu định kỳ."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-21", "source": "std", "part": 2, "number": 21, "chapter": "", "prompt": "Trình bày và cho ví dụ về lược đồ chữ ký số.", "options": [], "key": null, "notes": ["Băm dữ liệu → ký bằng khóa bí mật → gửi dữ liệu và chữ ký → xác minh bằng khóa công khai. Ví dụ SHA-256/RSA."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-22", "source": "std", "part": 2, "number": 22, "chapter": "", "prompt": "Trình bày và cho ví dụ về chính sách bảo mật, tập luật lọc gói, bảng luật lọc gói.", "options": [], "key": null, "notes": ["• Chính sách: quy định lưu lượng được phép/cấm.", "• Tập luật: các quy tắc thực thi chính sách.", "• Bảng luật: sắp xếp các quy tắc theo thứ tự. Ví dụ Allow TCP 443, Deny TCP 23."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-23", "source": "std", "part": 2, "number": 23, "chapter": "", "prompt": "Mã hóa bất đối xứng ứng dụng trong bảo mật thế nào? Ví dụ.", "options": [], "key": null, "notes": ["Mã hóa bằng khóa công khai của người nhận, giải mã bằng khóa bí mật của họ (ví dụ RSA)."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-24", "source": "std", "part": 2, "number": 24, "chapter": "", "prompt": "Mã hóa bất đối xứng ứng dụng trong đảm bảo toàn vẹn thế nào? Ví dụ.", "options": [], "key": null, "notes": ["Ký giá trị băm và xác minh chữ ký để phát hiện sửa đổi dữ liệu; ví dụ SHA-256 kết hợp RSA."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-25", "source": "std", "part": 2, "number": 25, "chapter": "", "prompt": "Mã hóa bất đối xứng ứng dụng trong xác thực thế nào? Ví dụ.", "options": [], "key": null, "notes": ["Người gửi ký bằng khóa bí mật, người nhận xác minh bằng khóa công khai đã được xác thực (RSA)."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-26", "source": "std", "part": 2, "number": 26, "chapter": "", "prompt": "Các thành phần chính của DHCP?", "options": [], "key": null, "notes": ["DHCP Server, DHCP Client, DHCP Relay Agent, dải địa chỉ IP (pool) và thời hạn thuê (lease)."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-27", "source": "std", "part": 2, "number": 27, "chapter": "", "prompt": "Phân biệt Firewall lọc gói và Firewall tầng ứng dụng.", "options": [], "key": null, "notes": ["Firewall lọc gói xét IP, cổng, giao thức tầng 3–4; Firewall ứng dụng kiểm tra giao thức/nội dung tầng 7."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-28", "source": "std", "part": 2, "number": 28, "chapter": "", "prompt": "Phân biệt HIDS và NIPS về chức năng.", "options": [], "key": null, "notes": ["HIDS phát hiện xâm nhập trên máy chủ; NIPS phát hiện và ngăn chặn xâm nhập trên mạng."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-29", "source": "std", "part": 2, "number": 29, "chapter": "", "prompt": "Kể tên 5 kiểu tấn công mạng phổ biến.", "options": [], "key": null, "notes": ["DoS/DDoS, MITM, Phishing, SQL Injection, Brute Force."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-30", "source": "std", "part": 2, "number": 30, "chapter": "", "prompt": "Phân biệt DDoS và DrDoS.", "options": [], "key": null, "notes": ["DDoS gây quá tải từ nhiều nguồn; DrDoS sử dụng hệ thống trung gian phản xạ lưu lượng về mục tiêu."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-31", "source": "std", "part": 2, "number": 31, "chapter": "", "prompt": "Chức năng các thành phần chính trong Firewall lọc gói?", "options": [], "key": null, "notes": ["• Chính sách: quy định bảo vệ.", "• Bảng luật: chứa quy tắc lọc.", "• Bộ lọc: kiểm tra và quyết định cho phép/từ chối."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-32", "source": "std", "part": 2, "number": 32, "chapter": "", "prompt": "Chữ ký số là gì? Mục đích?", "options": [], "key": null, "notes": ["Chữ ký tạo bằng khóa bí mật, xác minh bằng khóa công khai; đảm bảo xác thực, toàn vẹn, hỗ trợ chống chối bỏ."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-33", "source": "std", "part": 2, "number": 33, "chapter": "", "prompt": "Phân biệt An toàn thông tin và An ninh thông tin.", "options": [], "key": null, "notes": ["ATTT đảm bảo bí mật, toàn vẹn, sẵn sàng; ANTT nhấn mạnh bảo vệ trước đe dọa/tấn công. Hai khái niệm chồng lấn."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-34", "source": "std", "part": 2, "number": 34, "chapter": "", "prompt": "Xác thực 2 yếu tố và xác thực 2 bước là gì?", "options": [], "key": null, "notes": ["2FA sử dụng hai loại yếu tố khác nhau; xác thực 2 bước có hai lần kiểm tra nhưng có thể cùng loại yếu tố."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-35", "source": "std", "part": 2, "number": 35, "chapter": "", "prompt": "Phân biệt Brute Force và Dictionary Attack.", "options": [], "key": null, "notes": ["Brute Force thử mọi tổ hợp có thể; Dictionary Attack thử mật khẩu trong danh sách từ điển."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-36", "source": "std", "part": 2, "number": 36, "chapter": "", "prompt": "Malware là gì? Kể tên 5 phần mềm Malware.", "options": [], "key": null, "notes": ["Phần mềm độc hại nhằm gây hại hay xâm nhập hệ thống; ví dụ WannaCry, Stuxnet, Zeus, Mydoom, ILOVEYOU."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-37", "source": "std", "part": 2, "number": 37, "chapter": "", "prompt": "Có thể dùng Router thay Firewall không? Vì sao?", "options": [], "key": null, "notes": ["Không thay thế hoàn toàn: router có ACL nhưng chủ yếu định tuyến; firewall chuyên kiểm soát và bảo vệ mạng."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-38", "source": "std", "part": 2, "number": 38, "chapter": "", "prompt": "Tại sao DHCP là dịch vụ Client/Server đặc biệt?", "options": [], "key": null, "notes": ["Client ban đầu chưa có IP, chưa biết DHCP Server nên dùng broadcast để tìm máy chủ và xin cấp IP."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-39", "source": "std", "part": 2, "number": 39, "chapter": "", "prompt": "Mục tiêu và hậu quả của DoS?", "options": [], "key": null, "notes": ["Làm cạn tài nguyên, khiến dịch vụ gián đoạn/ngừng hoạt động và người dùng hợp lệ không truy cập được."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "short-40", "source": "std", "part": 2, "number": 40, "chapter": "", "prompt": "Mục tiêu và hậu quả của DDoS?", "options": [], "key": null, "notes": ["Gây quá tải dịch vụ từ nhiều nguồn, làm gián đoạn hoạt động, thiệt hại kinh tế và khó ngăn chặn hơn."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần II. Trả lời ngắn", "issue": "", "explanation": "", "tip": ""}, {"id": "essay-1", "source": "std", "part": 3, "number": 1, "chapter": "", "prompt": "Hệ mật mã đối xứng và bất đối xứng: So sánh khóa/cặp khóa, ứng dụng trong chữ ký số, ví dụ xác thực đối tác truyền thông, và trình bày thuật toán Diffie–Hellman kèm ví dụ.", "options": [], "key": null, "notes": ["a. So sánh khóa/cặp khóa", "• Khóa: Đối xứng dùng một khóa bí mật chung | Bất đối xứng dùng cặp khóa công khai/bí mật.", "• Tốc độ: Đối xứng nhanh | Bất đối xứng chậm hơn.", "• Phân phối: Đối xứng cần chia sẻ khóa an toàn | Bất đối xứng có thể công khai khóa công khai.", "• Ví dụ: Đối xứng (AES, DES) | Bất đối xứng (RSA, ElGamal).", "b. Ứng dụng trong chữ ký số", "Người gửi băm thông điệp, dùng khóa bí mật tạo chữ ký. Người nhận dùng khóa công khai xác minh chữ ký và kiểm tra toàn vẹn.", "c. Ví dụ xác thực đối tác truyền thông", "A gửi một chuỗi ngẫu nhiên cho B; B ký bằng khóa bí mật, A dùng khóa công khai đã xác thực của B kiểm tra chữ ký để xác thực B.", "d. Thuật toán Diffie–Hellman và ví dụ", "Hai bên thiết lập khóa bí mật chung mà không truyền trực tiếp khóa đó. Chọn p=23, g=5.", "• A chọn a=6 ⇒ A=5⁶ mod 23=8; B chọn b=15 ⇒ B=5¹⁵ mod 23=19.", "• Hai bên trao đổi giá trị công khai 8 và 19.", "• A tính K=19⁶ mod 23=2; B tính K=8¹⁵ mod 23=2. Khóa chung K=2.", "Lưu ý: DH cần kết hợp xác thực để chống man-in-the-middle."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần III. Tự luận", "issue": "", "explanation": "", "tip": ""}, {"id": "essay-2", "source": "std", "part": 3, "number": 2, "chapter": "", "prompt": "Mã hóa đối xứng và bất đối xứng: Trình bày và cho ví dụ Diffie–Hellman; ứng dụng bất đối xứng trong bảo mật thông tin và trong chữ ký số.", "options": [], "key": null, "notes": ["a. Trình bày và cho ví dụ Diffie–Hellman", "Chọn p=23, g=5; A chọn a=6, gửi 8; B chọn b=15, gửi 19. A tính 19⁶ mod 23=2, B tính 8¹⁵ mod 23=2. Khóa chung K=2.", "b. Ứng dụng bất đối xứng trong bảo mật thông tin", "Mã hóa bằng khóa công khai của B, giải mã bằng khóa bí mật của B.", "• Ví dụ RSA: khóa công khai (3,33), khóa bí mật (7,33), M=4.", "• Mã hóa C=4³ mod 33=31; giải mã M=31⁷ mod 33=4.", "c. Ứng dụng bất đối xứng trong chữ ký số", "Băm thông điệp bằng SHA-256, ký bằng khóa bí mật RSA; xác minh bằng khóa công khai RSA để đảm bảo xác thực và toàn vẹn."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần III. Tự luận", "issue": "", "explanation": "", "tip": ""}, {"id": "essay-3", "source": "std", "part": 3, "number": 3, "chapter": "", "prompt": "Thiết kế Firewall kết hợp IDS bảo vệ Intranet: Vẽ sơ đồ hệ thống có địa chỉ IP, nêu chức năng chính các thiết bị, và lập chính sách giám sát, lọc gói.", "options": [], "key": null, "notes": ["a. Sơ đồ hệ thống có địa chỉ IP", "Chi nhánh 1 (192.168.3.0/24)  ──VPN──┐\n                                    ├── Internet ── Firewall + VPN (WAN: 203.0.113.2)\nChi nhánh 2 (192.168.4.0/24)  ──VPN──┘                     │\n                                            ┌──────────────┴──────────────┐\n                                    DMZ: 192.168.2.1              LAN: 192.168.1.1\n                                    Web: 192.168.2.10                     │\n                                                                       Switch\n                                                            ┌─────────────┼─────────────┐\n                                                       NIDS (SPAN)      Server        Client\n                                                        + HIDS          .1.10         .1.20\n                                                        .1.100", "LAN: 192.168.1.0/24; DMZ: 192.168.2.0/24. IP minh họa; hai chi nhánh kết nối VPN Site-to-Site.", "b. Chức năng chính các thiết bị", "• Firewall: lọc gói và kiểm soát truy cập.", "• NIDS: theo dõi, phát hiện và cảnh báo xâm nhập trên mạng.", "• HIDS: giám sát file, nhật ký và hoạt động trên máy chủ.", "• DMZ: đặt máy chủ công cộng, cách ly Intranet.", "• VPN: bảo vệ kết nối giữa các chi nhánh.", "• Switch: kết nối thiết bị trong LAN.", "c. Chính sách giám sát và lọc gói", "• Internet → DMZ | HTTPS | Allow", "• Internet → Intranet | Mọi dịch vụ | Deny", "• Chi nhánh → Firewall | VPN | Allow", "• Chi nhánh qua VPN → Intranet | Dịch vụ được cấp phép | Allow", "• DMZ → Intranet | Mọi dịch vụ | Deny", "• Intranet → Internet | HTTP/HTTPS | Allow", "• Bất kỳ → Bất kỳ | Còn lại | Deny", "Cho phép lưu lượng phản hồi thuộc kết nối hợp lệ; NIDS cảnh báo SYN Flood, DoS/DDoS, quét cổng, IP giả mạo. Ghi log gói bị chặn."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần III. Tự luận", "issue": "", "explanation": "", "tip": ""}, {"id": "essay-4", "source": "std", "part": 3, "number": 4, "chapter": "", "prompt": "Hệ xác thực dựa vào chữ ký số: Chữ ký số là gì? Vẽ sơ đồ và giải thích hệ xác thực; nêu ba thuật toán chính.", "options": [], "key": null, "notes": ["a. Chữ ký số là gì?", "Chữ ký điện tử tạo bằng khóa bí mật, xác minh bằng khóa công khai; đảm bảo xác thực, toàn vẹn và hỗ trợ chống chối bỏ.", "b. Sơ đồ và giải thích hệ xác thực", "• Người gửi A: Thông điệp M → băm SHA-256 → ký bằng Private Key A → Gửi M kèm chữ ký số.", "• Người nhận B: Nhận M + chữ ký → băm M → xác minh chữ ký bằng Public Key A → Hợp lệ: chấp nhận; không hợp lệ: từ chối.", "A tạo chữ ký trên thông điệp; B kiểm tra bằng khóa công khai đã xác thực của A để phát hiện giả mạo/sửa đổi.", "c. Ba thuật toán chính", "• Key Generation: sinh cặp khóa công khai và bí mật.", "• Signing: tạo chữ ký bằng khóa bí mật.", "• Verification: xác minh bằng khóa công khai.", "Ví dụ: RSA kết hợp SHA-256; các họ thuật toán chữ ký số: RSA, DSA, ECDSA.", "Lưu ý: Các số nhỏ trong ví dụ RSA, ElGamal và DH chỉ dùng minh họa tính toán, không an toàn trong thực tế."], "basis": "Ôn tập Giới thiệu An ninh mạng – CS376 (DTU) • Phần III. Tự luận", "issue": "", "explanation": "", "tip": ""}];
+const byId = Object.fromEntries(questions.map((q, index) => [q.id, { ...q, index: index + 1 }]));
+const storageKey = "an-ninh-mang-cs376-v1";
+const sources = { std: "CS376", star: "CS376 • Lưu ý (*)" };
+const sections = { 1: "Trắc nghiệm", 2: "Trả lời ngắn", 3: "Tự luận" };
+const $ = (id) => document.getElementById(id);
+let saved = {};
+let canSave = true;
+try {
+  saved = JSON.parse(localStorage.getItem(storageKey) || "{}") || {};
+} catch {
+  canSave = false;
+}
+let answers = saved.answers || {};
+const revealed = new Set();
+for (const option of $("partFilter").querySelectorAll("input")) {
+  if (option.value === saved.part) option.checked = true;
+}
+let currentId = byId[saved.currentId] ? saved.currentId : questions[0].id;
+let visible = [];
+let showResults = false;
+
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ currentId, answers, part: selectedPart() }));
+    canSave = true;
+  } catch {
+    canSave = false;
+  }
+  $("storageStatus").textContent = canSave
+    ? "Tiến độ được lưu trên trình duyệt này."
+    : "Trình duyệt đang chặn lưu tiến độ. Giữ trang mở để tiếp tục bài.";
+}
+function answered(q) {
+  return Boolean(answers[q.id]?.trim());
+}
+function wrong(q) {
+  return Boolean(q.key && answered(q) && answers[q.id] !== q.key);
+}
+function updateProgress() {
+  const done = questions.filter(answered);
+  $("progress").value = done.length;
+  $("progressLabel").textContent = `Đã trả lời ${done.length}/${questions.length} câu`;
+
+  const base = questions.filter(matchGroup);
+  const answeredGraded = base.filter(q => q.key && answered(q));
+  const correct = answeredGraded.filter(q => answers[q.id] === q.key).length;
+  $("resultScore").textContent = `Đúng ${correct}/${answeredGraded.length} câu trắc nghiệm đã trả lời và có đáp án chấm.`;
+  $("resultDetail").textContent = `Đã trả lời ${base.filter(answered).length}/${base.length} câu trong phạm vi đang chọn. Câu viết dùng gợi ý để tự đối chiếu.`;
+  for (const button of $("grid").children) {
+    const q = byId[button.dataset.id];
+    const isWrong = wrong(q);
+    button.classList.toggle("done", answered(q));
+    button.classList.toggle("wrong", isWrong);
+    button.setAttribute("aria-current", String(q.id === currentId));
+    const answerStatus = isWrong ? "đã chọn sai" : answered(q) ? "đã trả lời" : "chưa trả lời";
+    button.setAttribute("aria-label", `Câu ${q.index}, ${sources[q.source]}, ${answerStatus}`);
+  }
+}
+function addFeedback(container, text, className = "") {
+  const p = document.createElement("p");
+  p.className = className;
+  p.textContent = text;
+  container.append(p);
+}
+function addStudySection(container, heading, text, className = "") {
+  const section = document.createElement("section");
+  section.className = className;
+  const title = document.createElement("h3");
+  title.textContent = heading;
+  section.append(title);
+  addFeedback(section, text);
+  container.append(section);
+}
+function addEssayOutline(container, notes) {
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "Đọc dàn ý tham khảo";
+  details.append(summary);
+  const outline = document.createElement("div");
+  outline.className = "essay-outline";
+  notes.forEach(note => addFeedback(outline, note));
+  details.append(outline);
+  container.append(details);
+}
+function updateFeedback(q) {
+  const box = $("feedback");
+  const open = revealed.has(q.id) || Boolean(showResults && q.key && answered(q));
+  const button = $("reveal");
+  const hasReference = Boolean(q.key || q.notes.length || q.issue);
+  const label = q.part === 3 ? "bài tham khảo" : "đáp án";
+  button.textContent = revealed.has(q.id) ? `Ẩn ${label}` : `Xem ${label}`;
+  button.setAttribute("aria-expanded", String(open && hasReference));
+  button.hidden = !hasReference || Boolean(showResults && q.key && answered(q));
+  box.replaceChildren();
+  box.hidden = hasReference && !open;
+  const showChoiceResult = open || answered(q);
+  const isWrong = wrong(q);
+  for (const option of $("choices").children) {
+    const letter = option.dataset.letter;
+    const correct = showChoiceResult && q.key === letter;
+    const incorrect = isWrong && answers[q.id] === letter;
+    option.classList.toggle("correct", correct);
+    option.classList.toggle("incorrect", incorrect);
+    const result = option.querySelector(".choice-result");
+    result.hidden = !correct && !incorrect;
+    result.textContent = correct ? "Đáp án đúng" : incorrect ? "Bạn chọn sai" : "";
+  }
+  if (!hasReference) {
+    addFeedback(box, q.part === 1 ? "Tài liệu chưa đánh dấu đáp án cho câu này." : "Tài liệu chưa có gợi ý cho câu này.");
+    return;
+  }
+  if (!open) return;
+  if (q.key) {
+    const marker = answered(q) ? (wrong(q) ? "Chưa đúng. " : "Đúng. ") : "";
+    addStudySection(box, "Đáp án tham khảo", `${marker}${q.key}. ${q.options[q.key.charCodeAt(0) - 65]}`);
+  } else if (q.part === 2) {
+    addStudySection(box, "Đáp án tham khảo", q.notes.join("\n"));
+  }
+  if (q.explanation) addStudySection(box, q.part === 3 ? "Giải thích cách làm" : "Giải thích", q.explanation);
+  if (q.tip) addStudySection(box, "Mẹo nhớ", q.tip, "memory");
+  if (q.issue) addStudySection(box, "Lưu ý", q.issue, "memory");
+  if (q.part === 3) addEssayOutline(box, q.notes);
+  if (q.basis) addFeedback(box, q.basis, "basis");
+}
+function updateAnswer(q, value) {
+  if (value) answers[q.id] = value;
+  else delete answers[q.id];
+  persist();
+  updateProgress();
+  updateFeedback(q);
+  const canFinishFilter = visible.at(-1) === q.id && !matchStatus(q);
+  $("next").disabled = visible.at(-1) === q.id && !canFinishFilter;
+  $("next").textContent = canFinishFilter ? "Cập nhật danh sách" : "Câu tiếp theo";
+}
+function renderQuestion(focus = false) {
+  const position = visible.indexOf(currentId);
+  const q = byId[currentId];
+  $("question").hidden = position < 0;
+  $("empty").hidden = position >= 0;
+  updateProgress();
+  if (position < 0) return;
+  $("place").textContent = `Câu ${q.index}/${questions.length}`;
+  $("origin").textContent = [sources[q.source], sections[q.part], q.chapter, `Câu gốc ${q.number}`].filter(Boolean).join(" / ");
+  $("prompt").textContent = q.prompt;
+  $("response").hidden = q.part === 1;
+  $("response").value = q.part === 1 ? "" : answers[q.id] || "";
+  $("response").classList.toggle("essay", q.part === 3);
+  $("choices").replaceChildren();
+  q.options.forEach((text, i) => {
+    const letter = String.fromCharCode(65 + i);
+    const label = document.createElement("label");
+    label.className = "option";
+    label.dataset.letter = letter;
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "answer";
+    input.value = letter;
+    input.checked = answers[q.id] === letter;
+    input.addEventListener("change", () => updateAnswer(q, letter));
+    const prefix = document.createElement("strong");
+    prefix.textContent = letter + ".";
+    const content = document.createElement("span");
+    content.textContent = text;
+    const result = document.createElement("span");
+    result.className = "choice-result";
+    result.hidden = true;
+    content.append(result);
+    label.append(input, prefix, content);
+    $("choices").append(label);
+  });
+  $("previous").disabled = position === 0;
+  const last = position === visible.length - 1;
+  const canFinishFilter = last && !matchStatus(q);
+  $("next").disabled = last && !canFinishFilter;
+  $("next").textContent = canFinishFilter ? "Cập nhật danh sách" : "Câu tiếp theo";
+  updateFeedback(q);
+  persist();
+  if (focus) $("prompt").focus();
+}
+function selectedPart() {
+  return $("partFilter").querySelector("input:checked").value;
+}
+function matchGroup(q) {
+  const source = $("source").value;
+  const part = selectedPart();
+  return (source === "all" || q.source === source) && (part === "all" || String(q.part) === part);
+}
+function matchStatus(q) {
+  if ($("status").value === "unanswered") return !answered(q);
+  if ($("status").value === "wrong") return wrong(q);
+  return true;
+}
+function applyFilters() {
+  visible = questions.filter(q => matchGroup(q) && matchStatus(q)).map(q => q.id);
+  const part = selectedPart();
+  $("listCount").textContent = `${visible.length} câu${part === "all" ? "" : " " + sections[part].toLowerCase()}`;
+  if (visible.length && !visible.includes(currentId)) currentId = visible[0];
+  if (!visible.length) persist();
+  $("grid").replaceChildren();
+  for (const id of visible) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.id = id;
+    button.textContent = byId[id].index;
+    button.addEventListener("click", () => {
+      currentId = id;
+      renderQuestion(true);
+      scrollGrid();
+    });
+    $("grid").append(button);
+  }
+  renderQuestion();
+  scrollGrid();
+}
+function scrollGrid() {
+  const grid = $("grid");
+  const selected = grid.querySelector('[aria-current="true"]');
+  if (!selected) return;
+  const gridBounds = grid.getBoundingClientRect();
+  const selectedBounds = selected.getBoundingClientRect();
+  if (selectedBounds.top < gridBounds.top) grid.scrollTop += selectedBounds.top - gridBounds.top;
+  if (selectedBounds.bottom > gridBounds.bottom) grid.scrollTop += selectedBounds.bottom - gridBounds.bottom;
+}
+function move(step) {
+  const previous = byId[currentId];
+  const target = visible[visible.indexOf(currentId) + step];
+  if (target) currentId = target;
+  if (!matchStatus(previous)) applyFilters();
+  else if (target) renderQuestion(true);
+  if (!$("question").hidden) $("prompt").focus();
+  scrollGrid();
+}
+for (const id of ["source", "partFilter", "status"]) $(id).addEventListener("change", applyFilters);
+$("previous").addEventListener("click", () => move(-1));
+$("next").addEventListener("click", () => move(1));
+$("response").addEventListener("input", () => updateAnswer(byId[currentId], $("response").value));
+$("reveal").addEventListener("click", () => {
+  if (!revealed.delete(currentId)) revealed.add(currentId);
+  updateFeedback(byId[currentId]);
+});
+function setResults(open) {
+  showResults = open;
+  $("results").hidden = !open;
+  $("resultButton").textContent = open ? "Ẩn kết quả" : "Xem kết quả";
+  $("resultButton").setAttribute("aria-expanded", String(open));
+}
+$("resultButton").addEventListener("click", () => {
+  setResults(!showResults);
+  updateProgress();
+  if (visible.includes(currentId)) updateFeedback(byId[currentId]);
+});
+$("resetButton").addEventListener("click", () => {
+  if (!window.confirm("Xóa toàn bộ câu trả lời và tiến độ đã lưu của bài quiz để làm lại từ đầu?")) return;
+
+  answers = {};
+  revealed.clear();
+  currentId = questions[0].id;
+  $("source").value = "all";
+  $("status").value = "all";
+  $("partFilter").querySelector('[value="all"]').checked = true;
+  setResults(false);
+  applyFilters();
+  $("prompt").focus();
+});
+applyFilters();
+</script>
+</html>
